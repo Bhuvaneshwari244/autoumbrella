@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Location Fetcher</title>
+</head>
+<body>
+  <h2>Fetching your live location...</h2>
+  <p id="status">Waiting for GPS...</p>
+
+  <script>
+    // Function to send GPS coordinates to Python server
+    function sendLocation(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      fetch("http://127.0.0.1:5000/update_location", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lat: lat, lon: lon })
+      })
+      .then(() => {
+        document.getElementById("status").innerText = `✅ Location Sent: ${lat}, ${lon}`;
+      })
+      .catch(() => {
+        document.getElementById("status").innerText = `❌ Failed to send location`;
+      });
+    }
+
+    function showError(error) {
+      document.getElementById("status").innerText = "❌ Failed to fetch GPS";
+    }
+
+    // Function to get GPS and send to server
+    function updateGPS() {
+      navigator.geolocation.getCurrentPosition(sendLocation, showError);
+    }
+
+    // First call immediately
+    updateGPS();
+
+    // Repeat every 5 minutes (300000 ms)
+    setInterval(updateGPS, 300000);
+  </script>
+</body>
+</html>
